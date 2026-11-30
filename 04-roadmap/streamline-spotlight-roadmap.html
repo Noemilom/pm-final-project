@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StreamLine Spotlight roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #F2F0F7;
+    --surface: #FFFFFF;
+    --surface-2: #E8E5F1;
+    --ink: #1F1B2E;
+    --muted: #625C78;
+    --line: #D6D1E4;
+    --screen: #2A2340;
+    --screen-ink: #F6F2FF;
+    --glow: #F2B544;
+    --qw: #1F8A68;   --qw-bg: #DDF3EA;
+    --fi: #3F63C4;   --fi-bg: #E1E8FA;
+    --ts: #B8405D;   --ts-bg: #F7E0E6;
+    --mp: #A86B10;   --mp-bg: #FBEBCF;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #17142A;
+      --surface: #221E38;
+      --surface-2: #2C2747;
+      --ink: #EEEAF9;
+      --muted: #A8A1C2;
+      --line: #3A345A;
+      --screen: #0F0C1E;
+      --screen-ink: #F6F2FF;
+      --qw: #5BD1A6;  --qw-bg: #173A31;
+      --fi: #8FA8F2;  --fi-bg: #1E2A4D;
+      --ts: #EE8AA3;  --ts-bg: #45202C;
+      --mp: #F0B95A;  --mp-bg: #43311A;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #17142A; --surface: #221E38; --surface-2: #2C2747; --ink: #EEEAF9;
+    --muted: #A8A1C2; --line: #3A345A; --screen: #0F0C1E; --screen-ink: #F6F2FF;
+    --qw: #5BD1A6; --qw-bg: #173A31; --fi: #8FA8F2; --fi-bg: #1E2A4D;
+    --ts: #EE8AA3; --ts-bg: #45202C; --mp: #F0B95A; --mp-bg: #43311A;
+  }
+  :root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Bricolage Grotesque", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.5rem; margin-bottom: 2rem; }
+  h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; margin: 0; }
+  .sub { color: var(--muted); margin: .6rem 0 0; font-size: 1.05rem; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .filters button {
+    font: inherit; font-size: .92rem; font-weight: 600;
+    border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+    padding: .45rem .9rem; border-radius: 999px; cursor: pointer;
+  }
+  .filters button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+  .filters button:focus-visible, .card:focus-visible, .cut-toggle:focus-visible, .theme:focus-visible { outline: 3px solid var(--glow); outline-offset: 2px; }
+
+  .board { display: grid; grid-template-columns: 1.45fr 1fr 1fr; gap: 1.25rem; align-items: start; }
+  .lane { border-radius: 18px; padding: 1.25rem; background: var(--surface-2); min-height: 200px; }
+  .lane h2 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+  .lane .when { margin: .1rem 0 1rem; color: var(--muted); font-size: .95rem; }
+
+  .lane.now {
+    background: var(--screen); color: var(--screen-ink);
+    box-shadow: 0 0 0 1px rgba(242,181,68,.35), 0 18px 50px -18px rgba(242,181,68,.45);
+    position: relative; overflow: hidden;
+  }
+  .lane.now::before {
+    content: ""; position: absolute; inset: -40% -20% auto -20%; height: 70%;
+    background: radial-gradient(ellipse at 50% 100%, rgba(242,181,68,.22), transparent 65%);
+    pointer-events: none;
+  }
+  .lane.now .when { color: #C9BFE6; }
+  .lane.now h2 { color: var(--glow); }
+
+  .cards { display: grid; gap: .8rem; position: relative; }
+  .card {
+    background: var(--surface); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: .95rem 1rem; cursor: pointer; text-align: left; width: 100%; font: inherit;
+  }
+  .lane.now .card { border-color: transparent; border-radius: 14px; padding: 1.1rem 1.15rem; }
+  .card-top { display: flex; justify-content: space-between; gap: .75rem; align-items: flex-start; }
+  .card h3 { margin: 0; font-size: 1.08rem; font-weight: 600; line-height: 1.25; }
+  .card .id { color: var(--muted); font-weight: 400; margin-right: .25rem; }
+  .card p { margin: .45rem 0 0; color: var(--muted); font-size: .95rem; }
+
+  .badge { flex: none; font-size: .78rem; font-weight: 600; padding: .2rem .6rem; border-radius: 6px; white-space: nowrap; }
+  .q-qw { color: var(--qw); background: var(--qw-bg); }
+  .q-fi { color: var(--fi); background: var(--fi-bg); }
+  .q-ts { color: var(--ts); background: var(--ts-bg); }
+  .q-mp { color: var(--mp); background: var(--mp-bg); }
+
+  .detail { display: none; margin-top: .85rem; padding-top: .8rem; border-top: 1px dashed var(--line); }
+  .card[aria-expanded="true"] .detail { display: grid; gap: .5rem; }
+  .meter { display: grid; grid-template-columns: 4rem 1fr 1.5rem; align-items: center; gap: .6rem; font-size: .88rem; color: var(--muted); }
+  .dots { display: flex; gap: 4px; }
+  .dots span { width: 100%; height: 7px; border-radius: 4px; background: var(--surface-2); }
+  .dots span.on { background: var(--ink); }
+  .origin { font-size: .85rem; color: var(--muted); }
+
+  .empty {
+    border: 1.5px dashed var(--line); border-radius: 12px; padding: 1.1rem;
+    color: var(--muted); font-size: .95rem;
+  }
+
+  .card.dim { opacity: .28; }
+
+  .cut { margin-top: 2.25rem; border-top: 2px solid var(--ink); padding-top: 1.1rem; }
+  .cut-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+  .cut h2 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+  .cut-toggle { font: inherit; font-weight: 600; background: none; border: none; color: var(--muted); cursor: pointer; padding: .25rem 0; text-decoration: underline; text-underline-offset: 3px; }
+  .cut-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .1rem; }
+  .cut-list[hidden] { display: none; }
+  .cut-list li {
+    display: grid; grid-template-columns: minmax(12rem, 22rem) 1fr auto; gap: 1rem; align-items: baseline;
+    padding: .75rem 0; border-bottom: 1px solid var(--line);
+  }
+  .cut-list .name { font-weight: 600; text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--ts); }
+  .cut-list .why { color: var(--muted); }
+  .cut-list li.dim { opacity: .28; }
+
+  .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 2.5rem; color: var(--muted); font-size: .9rem; flex-wrap: wrap; gap: 1rem; }
+  .theme { font: inherit; font-size: .9rem; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: .35rem .8rem; cursor: pointer; }
+
+  @media (max-width: 900px) {
+    .board { grid-template-columns: 1fr; }
+    .cut-list li { grid-template-columns: 1fr auto; }
+    .cut-list .why { grid-column: 1 / -1; grid-row: 2; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .detail { animation: open .18s ease-out; }
+    @keyframes open { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>StreamLine Spotlight</h1>
+      <p class="sub">Feature roadmap for the Wanderer. Team: 2 engineers and 1 designer.</p>
+    </div>
+    <div class="filters" role="group" aria-label="Filter by quadrant">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="qw" aria-pressed="false">Quick Win</button>
+      <button type="button" data-filter="fi" aria-pressed="false">Fill-In</button>
+      <button type="button" data-filter="ts" aria-pressed="false">Time Sinker</button>
+    </div>
+  </header>
+
+  <main class="board">
+    <section class="lane now" aria-labelledby="h-now">
+      <h2 id="h-now">Now</h2>
+      <p class="when">3-week sprint</p>
+      <div class="cards" data-lane="now"></div>
+    </section>
+    <section class="lane" aria-labelledby="h-next">
+      <h2 id="h-next">Next</h2>
+      <p class="when">Following 1 to 2 sprints</p>
+      <div class="cards" data-lane="next"></div>
+    </section>
+    <section class="lane" aria-labelledby="h-later">
+      <h2 id="h-later">Later</h2>
+      <p class="when">Backlog</p>
+      <div class="cards" data-lane="later"></div>
+    </section>
+  </main>
+
+  <section class="cut" aria-labelledby="h-cut">
+    <div class="cut-head">
+      <h2 id="h-cut">Cut list</h2>
+      <button type="button" class="cut-toggle" aria-expanded="true" aria-controls="cut-list">Hide cut features</button>
+    </div>
+    <ul class="cut-list" id="cut-list"></ul>
+  </section>
+
+  <div class="foot">
+    <span>Click a card to see its Value and Effort scores.</span>
+    <button type="button" class="theme" id="theme">Switch to dark</button>
+  </div>
+</div>
+
+<script>
+  const Q = {
+    qw: "Quick Win",
+    fi: "Fill-In",
+    ts: "Time Sinker",
+    mp: "Major Project"
+  };
+  const features = [
+    { id: "A1", name: "Spotlight Curated Rail", why: "One curated pick replaces the 15,000-title wall", lane: "now", q: "qw", v: 5, e: 1, origin: "M2 UXR" },
+    { id: "A2", name: "\u2018Why You\u2019ll Love This\u2019 Label", why: "Curator one-liners give a reason to trust and choose fast", lane: "now", q: "qw", v: 4, e: 2, origin: "M2 UXR" },
+    { id: "A4", name: "Mood-Based Entry Point", why: "Lets her say her mood; MVP runs on existing curated shelves", lane: "now", q: "qw", v: 5, e: 2, origin: "M2 UXR" },
+    { id: "A3", name: "Hidden Gem Badge", why: "Appeals to Power Users; Wanderers watch trending", lane: "later", q: "fi", v: 2, e: 1, origin: "M3 Data" },
+    { id: "A6", name: "Spotlight Digest Email", why: "Fits once-a-week cadence; brings her back with a pick", lane: "later", q: "fi", v: 3, e: 2, origin: "M3 Retention" },
+    { id: "A5", name: "Personalized Spotlight Queue", why: "Wanderers\u2019 taste data too thin; revisit after mood data builds up", lane: "cut", q: "ts", v: 3, e: 4, origin: "M3 Cohort" },
+    { id: "A7", name: "Curator Profiles", why: "A once-a-week user won\u2019t follow curators", lane: "cut", q: "ts", v: 2, e: 3, origin: "M2 Interview" },
+    { id: "A8", name: "Watch Party (Spotlight)", why: "No research support for group viewing", lane: "cut", q: "ts", v: 1, e: 5, origin: "Sales request" },
+    { id: "A9", name: "Advanced Filter Engine", why: "Filters help people who know what they want; Wanderers don\u2019t", lane: "cut", q: "ts", v: 2, e: 4, origin: "Engineering" },
+    { id: "A10", name: "Offline Download (Spotlight)", why: "No link to choosing something tonight", lane: "cut", q: "ts", v: 1, e: 4, origin: "Sales request" }
+  ];
+
+  const dots = n => Array.from({ length: 5 }, (_, i) => `<span class="${i < n ? "on" : ""}"></span>`).join("");
+
+  function cardHTML(f) {
+    return `
+      <button type="button" class="card" data-q="${f.q}" aria-expanded="false">
+        <div class="card-top">
+          <h3><span class="id">${f.id}</span>${f.name}</h3>
+          <span class="badge q-${f.q}">${Q[f.q]}</span>
+        </div>
+        <p>${f.why}</p>
+        <div class="detail">
+          <div class="meter"><span>Value</span><div class="dots" aria-hidden="true">${dots(f.v)}</div><strong>${f.v}</strong></div>
+          <div class="meter"><span>Effort</span><div class="dots" aria-hidden="true">${dots(f.e)}</div><strong>${f.e}</strong></div>
+          <div class="origin">Origin: ${f.origin}</div>
+        </div>
+      </button>`;
+  }
+
+  ["now", "next", "later"].forEach(lane => {
+    const box = document.querySelector(`[data-lane="${lane}"]`);
+    const items = features.filter(f => f.lane === lane);
+    box.innerHTML = items.length
+      ? items.map(cardHTML).join("")
+      : `<div class="empty">Nothing scheduled yet. This lane stays open for what the Now experiments teach us.</div>`;
+  });
+
+  const cutList = document.getElementById("cut-list");
+  cutList.innerHTML = features.filter(f => f.lane === "cut").map(f => `
+    <li data-q="${f.q}">
+      <span class="name">${f.id} ${f.name}</span>
+      <span class="why">${f.why}</span>
+      <span class="badge q-${f.q}">${Q[f.q]}</span>
+    </li>`).join("");
+
+  document.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("click", () => {
+      const open = card.getAttribute("aria-expanded") === "true";
+      card.setAttribute("aria-expanded", String(!open));
+    });
+  });
+
+  const filterButtons = document.querySelectorAll("[data-filter]");
+  filterButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const f = btn.dataset.filter;
+      filterButtons.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      document.querySelectorAll(".card, .cut-list li").forEach(el => {
+        el.classList.toggle("dim", f !== "all" && el.dataset.q !== f);
+      });
+    });
+  });
+
+  const toggle = document.querySelector(".cut-toggle");
+  toggle.addEventListener("click", () => {
+    const open = toggle.getAttribute("aria-expanded") === "true";
+    toggle.setAttribute("aria-expanded", String(!open));
+    cutList.hidden = open;
+    toggle.textContent = open ? "Show cut features" : "Hide cut features";
+  });
+
+  const root = document.documentElement;
+  const themeBtn = document.getElementById("theme");
+  const isDark = () => root.dataset.theme
+    ? root.dataset.theme === "dark"
+    : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const label = () => { themeBtn.textContent = isDark() ? "Switch to light" : "Switch to dark"; };
+  themeBtn.addEventListener("click", () => {
+    root.dataset.theme = isDark() ? "light" : "dark";
+    label();
+  });
+  label();
+</script>
+</body>
+</html>
